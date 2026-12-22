@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 
 import dotenv
+from psycopg.conninfo import conninfo_to_dict
 
 dotenv.load_dotenv()
 
@@ -163,6 +164,18 @@ DATABASES = {
         'CONN_MAX_AGE': 60,
     }
 }
+
+
+# Ansible supplies the private PostgreSQL connection as DATABASE_URL.
+if database_url := os.getenv('DATABASE_URL'):
+    conninfo = conninfo_to_dict(database_url)
+    DATABASES['default'].update(
+        NAME=conninfo['dbname'],
+        USER=conninfo['user'],
+        PASSWORD=conninfo['password'],
+        HOST=conninfo['host'],
+        PORT=conninfo.get('port', '5432'),
+    )
 
 
 # Password validation

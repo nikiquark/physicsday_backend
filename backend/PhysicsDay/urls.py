@@ -19,9 +19,10 @@ from django.urls import path, include
 from django.conf import settings
 from django.views.static import serve
 
-
+from .health import readiness
 
 urlpatterns = [
+    path('healthz/', readiness),
     path('admin/', admin.site.urls),
     path('api/workshops/', include('workshops.urls')),
     path('api/olympiads/', include('olympiads.urls')),

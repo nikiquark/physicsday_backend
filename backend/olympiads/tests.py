@@ -1,5 +1,3 @@
-from datetime import datetime
-
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -22,7 +20,7 @@ class OlympiadRegistrationTests(TestCase):
     def test_registration_succeeds_while_open(self):
         RegistrationSection.objects.create(
             slug=RegistrationSection.OLYMPIADS,
-            closes_at=timezone.make_aware(datetime(2026, 10, 7, 10, 0)),
+            closes_at=timezone.now() + timezone.timedelta(minutes=1),
         )
         response = self.client.post(self.url, self.data, format='json')
         self.assertEqual(response.status_code, 201, response.data)

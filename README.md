@@ -293,6 +293,24 @@ docker compose -f docker-compose.dev.yml exec backend python manage.py makemigra
 
 ## 2.3. Развёртывание
 
+### Выпуск для GHCR и Ansible
+
+Тег `v*` запускает [workflow релиза](.github/workflows/release.yml).
+Он собирает веб-образ из [корневого Dockerfile](Dockerfile), проверяет его
+с PostgreSQL 17 и публикует в GHCR. В GitHub Release появляется
+`deploy.json` со ссылкой на образ по digest, командой миграции, каталогом
+медиа и путём проверки готовности. Выкладку запускает отдельный playbook
+Ansible.
+
+Образ слушает порт `8080`. Внутренний Nginx направляет запросы сайта
+в Next.js, `/api/`, `/admin/` и `/static/` в Django, а `/media/`
+читает из постоянного каталога `/app/backend/media`. При старте в этот
+каталог копируются отсутствующие картинки из репозитория. Базу задаёт
+`DATABASE_URL`, ключ Django — `DJANGO_SECRET_KEY`. Проверка
+`/healthz/` требует ответа Next.js и доступной Django базы.
+
+### Выкладка через Docker Compose
+
 На сервере: Docker, внешний nginx и certbot на хосте (не в контейнерах).
 
 ### Первый запуск
